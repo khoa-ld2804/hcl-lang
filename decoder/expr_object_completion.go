@@ -7,7 +7,6 @@ import (
 	"bytes"
 	"context"
 	"sort"
-	"strings"
 	"unicode"
 
 	"github.com/hashicorp/hcl-lang/lang"
@@ -265,7 +264,7 @@ func objectAttributesToCandidates(ctx context.Context, prefix string, attrs sche
 	attrNames := sortedObjectAttributeNames(attrs)
 
 	for _, name := range attrNames {
-		if !strings.HasPrefix(name, prefix) {
+		if !lang.MatchCandidate(name, prefix) {
 			continue
 		}
 		// avoid suggesting already declared attribute

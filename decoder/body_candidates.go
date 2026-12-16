@@ -6,7 +6,6 @@ package decoder
 import (
 	"context"
 	"sort"
-	"strings"
 
 	"github.com/hashicorp/hcl-lang/decoder/internal/schemahelper"
 	"github.com/hashicorp/hcl-lang/lang"
@@ -49,7 +48,7 @@ func (d *PathDecoder) bodySchemaCandidates(ctx context.Context, body *hclsyntax.
 			if !isAttributeDeclarable(body, name, attr) {
 				continue
 			}
-			if len(prefix) > 0 && !strings.HasPrefix(name, string(prefix)) {
+			if len(prefix) > 0 && !lang.MatchCandidate(name, string(prefix)) {
 				continue
 			}
 			if uint(count) >= d.maxCandidates {
@@ -89,7 +88,7 @@ func (d *PathDecoder) bodySchemaCandidates(ctx context.Context, body *hclsyntax.
 		if !isBlockDeclarable(body, bType, block) {
 			continue
 		}
-		if len(prefix) > 0 && !strings.HasPrefix(bType, string(prefix)) {
+		if len(prefix) > 0 && !lang.MatchCandidate(bType, string(prefix)) {
 			continue
 		}
 		if uint(count) >= d.maxCandidates {

@@ -45,7 +45,7 @@ func (d *PathDecoder) labelCandidatesFromDependentSchema(idx int, db map[schema.
 				continue
 			}
 
-			if len(prefix) > 0 && !strings.HasPrefix(label.Value, string(prefix)) {
+			if len(prefix) > 0 && !lang.MatchCandidate(label.Value, string(prefix)) {
 				continue
 			}
 

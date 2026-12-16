@@ -6,7 +6,7 @@ package reference
 import (
 	"context"
 	"errors"
-	"strings"
+	"github.com/hashicorp/hcl-lang/lang"
 
 	"github.com/hashicorp/hcl-lang/schema"
 	"github.com/hashicorp/hcl/v2"
@@ -89,7 +89,7 @@ func (targets Targets) MatchWalk(ctx context.Context, ref schema.Reference, pref
 }
 
 func localTargetMatches(ctx context.Context, target Target, ref schema.Reference, prefix string, outermostBodyRng, originRng, innermostBlockRng hcl.Range) bool {
-	if len(target.LocalAddr) > 0 && strings.HasPrefix(target.LocalAddr.String(), prefix) {
+	if len(target.LocalAddr) > 0 && lang.MatchCandidate(target.LocalAddr.String(), prefix) {
 		// reject self references if not enabled
 		if !schema.ActiveSelfRefsFromContext(ctx) && target.LocalAddr[0].String() == "self" {
 			return false
@@ -145,7 +145,7 @@ func localTargetMatches(ctx context.Context, target Target, ref schema.Reference
 }
 
 func absTargetMatches(ctx context.Context, target Target, ref schema.Reference, prefix string, outermostBodyRng, originRng, innermostBlockRng hcl.Range) bool {
-	if len(target.Addr) > 0 && strings.HasPrefix(target.Addr.String(), prefix) {
+	if len(target.Addr) > 0 && lang.MatchCandidate(target.Addr.String(), prefix) {
 		// Reject references to block's own fields from within the body
 		if referenceTargetIsInRange(target, outermostBodyRng) {
 			return false

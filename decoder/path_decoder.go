@@ -11,6 +11,11 @@ import (
 	"github.com/hashicorp/hcl/v2/hclsyntax"
 )
 
+// MaxCandidates caps the completion candidates of one request. Past the cap
+// the list is marked incomplete and the editor asks again on every
+// keystroke instead of filtering the list itself.
+var MaxCandidates uint = 100
+
 type PathDecoder struct {
 	path       lang.Path
 	pathCtx    *PathContext
@@ -32,7 +37,7 @@ func (d *Decoder) Path(path lang.Path) (*PathDecoder, error) {
 		path:          path,
 		pathCtx:       pathCtx,
 		decoderCtx:    d.ctx,
-		maxCandidates: 100,
+		maxCandidates: MaxCandidates,
 	}, err
 }
 

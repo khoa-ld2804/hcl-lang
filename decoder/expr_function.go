@@ -8,7 +8,6 @@ import (
 	"context"
 	"fmt"
 	"sort"
-	"strings"
 	"unicode/utf8"
 
 	"github.com/hashicorp/hcl-lang/lang"
@@ -319,7 +318,7 @@ func (fe functionExpr) matchingFunctions(prefix string, editRange hcl.Range) []l
 	candidates := make([]lang.Candidate, 0)
 
 	for name, f := range fe.pathCtx.Functions {
-		if !strings.HasPrefix(name, prefix) {
+		if !lang.MatchCandidate(name, prefix) {
 			continue
 		}
 		// Reject functions that have a non-convertible return type
