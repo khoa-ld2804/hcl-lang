@@ -63,6 +63,11 @@ type BodySchema struct {
 	// Example: A locals block nested within a resource_policy block where local.foo
 	// defined in the nested locals is only accessible within that resource_policy block.
 	TargetableFromCurrentBlock bool
+
+	// Load, when set, makes this body a placeholder filled in on first use:
+	// until then only IsDeprecated, Detail, Description, HoverURL and
+	// DocsLink are set. Read the full body through Resolve.
+	Load func() *BodySchema
 }
 
 type BodyExtensions struct {
@@ -201,6 +206,15 @@ func (bs *BodySchema) Validate() error {
 	return result.ErrorOrNil()
 }
 
+// Resolve returns the full body: what Load returns for a placeholder,
+// otherwise bs itself.
+func (bs *BodySchema) Resolve() *BodySchema {
+	if bs == nil || bs.Load == nil {
+		return bs
+	}
+	return bs.Load()
+}
+
 func (bs *BodySchema) Copy() *BodySchema {
 	if bs == nil {
 		return nil
@@ -216,6 +230,7 @@ func (bs *BodySchema) Copy() *BodySchema {
 		Targets:                    bs.Targets.Copy(),
 		Extensions:                 bs.Extensions.Copy(),
 		TargetableFromCurrentBlock: bs.TargetableFromCurrentBlock,
+		Load:                       bs.Load,
 	}
 
 	if bs.TargetableAs != nil {

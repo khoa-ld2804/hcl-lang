@@ -66,7 +66,7 @@ func (d *PathDecoder) labelCandidatesFromDependentSchema(idx int, db map[schema.
 
 			te := lang.TextEdit{}
 			if d.PrefillRequiredFields {
-				snippet := generateRequiredFieldsSnippet(label.Value, bodySchema, labelSchemas, 2, 0)
+				snippet := generateRequiredFieldsSnippet(label.Value, bodySchema.Resolve(), labelSchemas, 2, 0)
 				te = lang.TextEdit{
 					NewText: label.Value,
 					Snippet: snippet,

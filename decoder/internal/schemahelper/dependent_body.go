@@ -48,6 +48,10 @@ func (bs blockSchema) DependentBodySchema(block *hcl.Block) (*schema.BodySchema,
 	key := schema.SchemaKey(string(b))
 	depBodySchema, ok := bs.DependentBody[key]
 	if ok {
+		// KEY: a language server can register placeholders that load on
+		// first use (a provider has thousands of resource types, a
+		// configuration uses a few); this is where a body is first needed.
+		depBodySchema = depBodySchema.Resolve()
 		result = LookupSuccessful
 		hasDepKeys := false
 		for _, attr := range depBodySchema.Attributes {
