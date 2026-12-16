@@ -1,3 +1,34 @@
+# hcl-lang, fuzzy-completion fork
+
+Fork of [hashicorp/hcl-lang](https://github.com/hashicorp/hcl-lang) at
+`ecfa08c` (the commit terraform-ls v0.39.1 uses), MPL-2.0. The
+[terraform-ls fast-completion fork](https://github.com/khoa-ld2804/terraform-ls/tree/fast-completion)
+pulls it in with a `replace` in `go.mod`. Every change is opt-in: unless a
+language server sets the switches below, behaviour is upstream's and
+upstream's tests pass unchanged. The upstream README follows below.
+
+## What changed
+
+| | Upstream | This fork |
+|---|---|---|
+| Candidates per request | capped at 100 (hard-coded); past the cap the list is marked incomplete, so the editor asks again on every keystroke | `decoder.MaxCandidates`, default 100 |
+| Name matching | `strings.HasPrefix`: `awssqs` matches nothing | `lang.MatchCandidate`, default `strings.HasPrefix`; set it to `lang.FuzzyMatch` (starts with the first character, the rest in order: `awssqs` → `aws_sqs_queue`). Used for attributes, block types, labels, functions, object attributes and reference targets |
+| Dependent bodies (a resource type's schema) | always complete bodies | `schema.BodySchema.Load` makes a body a placeholder filled in on first use, `Resolve()` returns the complete body. Dependent body lookup and prefilled label snippets resolve; `Copy` keeps `Load` |
+
+The terraform-ls fork sets `MaxCandidates` and `MatchCandidate` at startup
+and registers one placeholder per provider resource type, so a provider's
+thousands of types are decoded only when a configuration uses them.
+
+New tests: `lang/fuzzy_test.go`, `schema/body_schema_load_test.go`,
+`decoder/internal/schemahelper/dependent_body_load_test.go`.
+
+## Following upstream
+
+Rebase `fuzzy-completion` onto the hcl-lang commit pinned by the
+terraform-ls release you follow, then run `go test ./...`.
+
+---
+
 # hcl-lang [![Go Reference](https://pkg.go.dev/badge/github.com/hashicorp/hcl-lang.svg)](https://pkg.go.dev/github.com/hashicorp/hcl-lang)
 
 This library provides basic building blocks for an HCL2-based
